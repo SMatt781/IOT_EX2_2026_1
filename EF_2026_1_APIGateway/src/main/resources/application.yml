@@ -1,0 +1,86 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: employee-list
+              uri: lb://service-employee-hr
+              predicates:
+                - Path=/api/employee, /api/employee/
+                - Method=GET
+              filters:
+                - SetPath=/rh/empleado/
+
+            - id: employee-create
+              uri: lb://service-employee-hr
+              predicates:
+                - Path=/api/employee, /api/employee/
+                - Method=POST
+              filters:
+                - SetPath=/rh/empleado
+
+            - id: employee-by-id
+              uri: lb://service-employee-hr
+              predicates:
+                - Path=/api/employee/{id}
+                - Method=GET
+              filters:
+                - SetPath=/rh/empleado/{id}
+
+            - id: employee-list-orderby
+              uri: lb://service-employee-hr
+              predicates:
+                - Path=/api/employee_plus/list_orderby/{column}
+                - Method=GET
+              filters:
+                - SetPath=/rh/empleado/ordenarpor/{column}
+
+            - id: employee-filter-orderby
+              uri: lb://service-buscar-hr
+              predicates:
+                - Path=/api/employee_plus/filter_word_and_orderby/{word}/{orderby}
+                - Method=GET
+              filters:
+                - SetPath=/rh/filtrarempleado/{word}/{orderby}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+  instance:
+    lease-renewal-interval-in-seconds: 10
+
+info:
+  app:
+    name: EurekaClient Examen api-gateway
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,beans,loggers,info
+  info:
+    env:
+      enabled: true
+    java:
+      enabled: true
+
+  endpoint:
+    gateway:
+      enabled: true
+
+logging:
+  level:
+    web:
+      DEBUG
+    org:
+      springframework:
+        cloud:
+          gateway: DEBUG
+
+
